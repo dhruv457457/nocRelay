@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>NOCRelay · Backup capacity review</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.48 'Segoe UI',system-ui,sans-serif;color:#152439;background:#f3f6fa;margin:0}
+header{background:#102840;color:white}.wrap,main{max-width:1100px;margin:auto;padding:0 26px}
+.wrap,.line,.heading{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.wrap{min-height:64px;padding-block:12px}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:-.7px}
+.brand svg{width:32px}header small{color:#d5e9fa}main{padding-block:28px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px);letter-spacing:-1.1px;line-height:1.25}
+h2{font-size:17px;letter-spacing:-.25px}small,.muted,footer{font-size:13px;color:#526579}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#44586c}
+select,button{font:inherit;font-size:14px;padding:10px 12px;border-radius:6px;border:1px solid #c4cfda;color:#132f4e;background:white;max-width:100%;cursor:pointer}
+button{background:#075bc4;color:white;border:1px solid #075bc4;font-weight:600}button:hover{background:#064f9d}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #6e94de;outline-offset:3px}
+button:disabled{cursor:default;background:#e7edf3;color:#506781;border-color:#d6dfe9}
+.heading{align-items:flex-end;gap:20px}.heading p{margin-top:6px}
+.kicker{color:#48617a;font-weight:650;font-size:12px;letter-spacing:1.35px;text-transform:uppercase;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(315px,1fr);gap:18px;margin:23px 0 15px}
+section,aside{border:1px solid #d9e1ea;border-radius:13px;background:white;min-width:0;padding:23px}
+.line{align-items:flex-start;gap:10px}.badge{font-size:12px;border-radius:5px;font-weight:700;letter-spacing:.4px;background:#fff0e5;color:#9e3908;padding:4px 8px}
+.badge.fit{background:#def5e9;color:#125c49}.badge.verify{background:#fff1c7;color:#784508}
+#mainStat{display:block;font-size:clamp(26px,4vw,38px);font-weight:660;letter-spacing:-1.15px;line-height:1.2;margin:12px 0 4px}
+#chart{margin:18px 0 14px}#chart svg{display:block;width:100%}svg text{font:12px 'Segoe UI',system-ui,sans-serif;fill:#45586d}
+[hidden]{display:none!important}#timing{margin-top:16px;padding:12px 14px;background:#f2f6fb;border-radius:8px}
+#timing input{margin:0;width:100%;min-width:0;accent-color:#075bc4;cursor:pointer}output{font-variant-numeric:tabular-nums}
+th,td{font-size:13px;text-align:left;padding:11px 4px;border-bottom:1px solid #e7edf3}
+th{font-weight:600;color:#526579}td:last-child,th:last-child{text-align:right}
+tr:last-child td{border:0}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+aside{display:flex;flex-direction:column;gap:16px}aside p{font-size:14px}
+#action{font-size:22px;font-weight:650;line-height:1.25;letter-spacing:-.6px}
+.note{padding:14px 15px;border-radius:8px;background:#eef5ff}.note p{margin-top:5px;color:#284969}
+hr{width:100%;border:0;border-top:1px solid #dee5ed;margin:0}
+.check{display:flex;flex-direction:row;align-items:center;gap:8px;cursor:pointer}input[type=checkbox]{width:17px;height:17px;margin:0}
+#who{font-size:16px;font-weight:650}#next{margin-top:3px}footer{padding:0 3px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.wrap,main{padding-inline:16px}.heading label,select{width:100%}}
+@media(max-width:480px){.wrap{gap:4px}section,aside{padding:15px}th,td{font-size:12px}select{padding:10px 5px}main{padding-block:19px}}
+#mode{background:#284963;border:1px solid #55718a;color:white;white-space:nowrap}
+.tourhead{align-items:center}.tourframe{display:grid;grid-template-columns:208px minmax(0,1fr);gap:22px;margin:24px 0}
+#route{display:flex;flex-direction:column;gap:4px}
+#route button,.quiet{font-weight:550;color:#394c62;background:transparent;border-color:#ccd6df}
+#route button{display:flex;align-items:center;text-align:left;gap:10px;border:0;padding:11px 10px}
+#route button span{color:#63788b;font-size:12px;font-variant-numeric:tabular-nums}
+#route button[aria-current=step]{background:#dbeaff;color:#064baf}
+#route button:hover,.quiet:hover{background:#e7edf3}
+.pick{flex-direction:row;align-items:center}.pick select{width:auto;max-width:100%;padding-block:7px}
+#place{margin-bottom:0;font-size:11px}.stage{min-width:0}
+#surface{margin-top:12px;box-shadow:0 2px 4px #243c5708}
+#surface h2{font-size:clamp(20px,2vw,26px);line-height:1.25;letter-spacing:-.65px;margin:10px 0 6px}
+#surface h3{font-size:15px;margin:12px 0 5px}
+#surface table{margin:16px 0}
+#surface th,#surface td{overflow-wrap:anywhere;padding:10px 7px}
+#surface td:first-child{font-weight:600;color:#153954}
+#surface tr:last-child td{border-bottom:1px solid #e7edf3}
+#surface .note{margin:15px 0 0;overflow-wrap:anywhere;font-size:14px}
+#surface .cut{background:#fff2e7;color:#933c14}
+#surface .go{background:#e1f6f0;color:#096658}
+#surface .line{align-items:center}
+#surface .commands{margin-top:20px;padding-top:17px;border-top:1px solid #dbe2e9}
+#surface .commands small{flex:1;min-width:140px}
+#surface input[type=range]{width:100%;accent-color:#0052cc}
+#surface .check{padding:10px 0}.cue{margin-top:19px;padding:2px 0 2px 16px;border-left:3px solid #4198aa}
+.cue p{font-weight:500;color:#314961;font-size:16px}
+#surface .loadbar{display:flex;min-height:36px;margin:20px 0 5px;position:relative}
+.loadbar span{background:#1558a6;display:flex;justify-content:center;align-items:center;color:#fff;font-size:13px;font-weight:600}
+.loadbar .serviceB{background:#157675}.loadbar .serviceC{background:#5746a7}
+.loadbar:after{content:"";border-left:2px solid #f88037;position:absolute;left:83.333%;top:-6px;bottom:-4px}
+#surface textarea{font:inherit;padding:12px;width:100%;border:1px solid #c8d6e2;border-radius:6px;resize:vertical;color:#203954;background:#fafcff}
+@media(max-width:820px){.tourframe{grid-template-columns:1fr;gap:14px}#route{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}#route button{padding:7px;gap:4px;font-size:13px}.pick{flex-wrap:wrap}.tourhead h1{font-size:23px}.wrap{align-items:center;gap:10px}#surface .commands button{width:100%}#surface td,#surface th{padding:8px 3px}.cue p{font-size:14px}}
+
+
+</style>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#7ee3df" stroke-width="3"><path d="M4 8h7l9 16h8M4 24h7l9-16h8"/></g><g fill="#fff"><circle cx="4" cy="8" r="3"/><circle cx="4" cy="24" r="3"/><circle cx="28" cy="8" r="3"/><circle cx="28" cy="24" r="3"/></g></svg>NOCRelay</div>
+<small>Offline concept · Synthetic data · No Jira connection</small>
+<button type="button" id="mode">Guided demo</button></div></header>
+<main id="tour" hidden>
+<div class="line tourhead"><div><div class="kicker">Network operations &nbsp; / &nbsp; Enterprise WAN</div><h1>One backup, three commitments</h1></div>
+<button type="button" id="restart" class="quiet">Restart rehearsal</button></div>
+<div class="tourframe">
+<nav id="route" aria-label="Rehearsal chapters"></nav>
+<div class="stage">
+<div class="line" style="align-items:center">
+<div class="kicker" id="place"></div>
+<label class="pick">Show state <select id="variant"></select></label></div>
+<section id="surface" aria-live="polite"></section>
+<div class="cue"><div class="kicker" id="duration"></div><p id="say"></p></div>
+</div>
+</div>
+<footer>Rehearsal only · Synthetic service data · No external writes · Chapter links load individual examples.</footer>
+</main>
+
+<main>
+<div class="heading">
+<div><div class="kicker">CHG-42 &nbsp; / &nbsp; Network operations</div>
+<h1>Can maintenance go ahead?</h1>
+<p class="muted">17 Dec 2026 &nbsp; · &nbsp; All times UTC &nbsp; · &nbsp; Shared backup R7, eastbound</p></div>
+<label>Replay a decision
+<select id="scene"><option value="both">02:20 · Both jobs approved</option><option value="single">02:20 · Only CHG-42 scheduled</option><option value="delay">02:20 · Try a different start time</option><option value="over">02:50 · Earlier job overruns</option><option value="free">02:50 · Return to primary verified</option><option value="stale">02:50 · Verification expired</option></select></label>
+</div>
+<div class="grid">
+<section aria-live="polite">
+<div class="line"><h2>Backup commitments</h2><span class="badge" id="badge"></span></div>
+<span id="mainStat"></span>
+<p id="summary" class="muted"></p>
+<label id="timing" hidden><span class="line">Proposed CHG-42 window <output id="slot" for="delay"></output></span>
+<input type="range" min="0" max="20" value="10" step="1" id="delay" aria-label="Minutes to delay CHG-42">
+<span class="line"><small>02:40</small><small>02:50</small><small>03:00</small></span></label>
+<div id="chart"></div>
+<table aria-label="Customer minimums and backup windows">
+<thead><tr><th>Service</th><th>Work</th><th>Backup use</th><th>Min. Mbps</th></tr></thead>
+<tbody id="services"></tbody></table>
+</section>
+<aside>
+<div><div class="kicker">Change review</div><h2 id="action"></h2></div>
+<p id="why"></p>
+<div class="note"><strong>Field update &nbsp;·&nbsp; WO-8</strong><p id="report"></p></div>
+<hr>
+<div><div class="kicker">Simulated Teamwork Graph context</div>
+<div id="who" aria-live="polite"></div><p id="next" class="muted"></p></div>
+<label class="check"><input type="checkbox" id="hidden">Simulate limited access</label>
+<button id="accept" type="button"></button>
+<small>Acceptance transfers the review only. A change manager authorizes maintenance.</small>
+</aside></div>
+<footer>Fixed backup paths · Assured rates only · The graph shows reserved bandwidth under the selected plan. An open incident does not establish packet loss.</footer>
+</main>
+<script>
+"use strict";
+// Pure, bounded preview. Adapters must supply a complete, normalized, fixed-route snapshot.
+// Every pool represents one resource, direction and assured traffic class. Rates are integer kb/s.
+                                                                          
+                                                                         
+                                                 
+                                                    
+                                                   
+  
+                        
+                                                                                            
+                                                     
+  
+                     
+                                                                               
+                                                           
+  
+                      
+                                                                                
+  
+
+function utc(value        )         {
+  if (typeof value !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value)) return NaN;
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) && iso(ms) === value ? ms : NaN;
+}
+function iso(ms        ) { return new Date(ms).toISOString().replace(".000Z","Z"); }
+function id(value        ) { return typeof value === "string" && value.length > 0 && value.trim() === value; }
+function verify(reason        )         { return { status: "verify", rows: [], reasons: [reason] }; }
+
+function evaluate(s          )         {
+  if (!s || s.complete !== true) return verify("Confirm complete coverage of services, work and reservations.");
+  const now = utc(s.asOf), until = utc(s.until);
+  const fresh = (stamp        ) => utc(stamp) <= now && now - utc(stamp) <= s.maxAgeSeconds * 1000;
+  if (!(until > now) || !Number.isSafeInteger(s.maxAgeSeconds) || s.maxAgeSeconds < 0 || !fresh(s.snapshotAt))
+    return verify("Check UTC time, horizon and inventory freshness.");
+  if (!Array.isArray(s.pools) || !s.pools.length || !Array.isArray(s.services) ||
+      !s.services.length || !Array.isArray(s.events) || !s.events.length)
+    return verify("Missing inventory or event list.");
+
+  const pools = new Map                (), services = new Map                                            ();
+  for (const p of s.pools) {
+    if (!p || !id(p.id) || pools.has(p.id) || p.up !== true || p.usableKbps === null ||
+        !Number.isSafeInteger(p.usableKbps) || p.usableKbps < 0)
+      return verify("Check pool identity, availability and assured capacity.");
+    pools.set(p.id, p.usableKbps);
+  }
+  for (const a of s.services) {
+    if (!a || !id(a.id) || services.has(a.id) || a.minimumKbps === null ||
+        !Number.isSafeInteger(a.minimumKbps) || a.minimumKbps <= 0 || !Array.isArray(a.via) ||
+        !a.via.length || !a.via.every(k => pools.has(k)))
+      return verify("Check service identity, contracted minimum and backup path.");
+    services.set(a.id, { rate: a.minimumKbps, via: new Set(a.via) });
+  }
+
+  const cuts = new Set([now, until]);
+  const spans                                                                 = [];
+  const observations = new Map                (), seen = new Map                ();
+  for (const e of s.events) {
+    if (!e || !id(e.key) || !services.has(e.service)) return verify("Map every event to a known service.");
+    const uid = JSON.stringify([e.key, e.service]);
+    const signature = JSON.stringify(e.state === "planned" ? [e.state,e.start,e.end] : [e.state,e.at]);
+    if (seen.has(uid) && seen.get(uid) !== signature) return verify("Reconcile conflicting event revisions.");
+    if (seen.has(uid)) continue;
+    seen.set(uid, signature);
+    let start = now, end = until;
+    if (e.state === "planned") {
+      start = utc(e.start);
+      end = utc(e.end);
+      if (!(end > start)) return verify("Check maintenance start and end.");
+      if (start < now) return verify("Refresh started work with an observed routing state.");
+      if (start >= until) continue;
+      end = Math.min(end, until);
+    } else {
+      if (!["on-backup","off-backup"].includes(e.state) || !fresh(e.at))
+        return verify("Refresh observed routing state.");
+      if (observations.has(e.service) && observations.get(e.service) !== e.state)
+        return verify("Resolve contradictory observations.");
+      observations.set(e.service, e.state);
+      if (e.state === "off-backup") continue;
+      // A forecasted repair time cannot free an observed reservation.
+    }
+    cuts.add(start); cuts.add(end);
+    spans.push({ start, end, key: e.key, service: e.service });
+  }
+
+  const times = [...cuts].sort((a,b) => a-b);
+  const rows          = [];
+  for (let i = 0; i + 1 < times.length; i++) {
+    const start = times[i], end = times[i+1];
+    const active = spans.filter(e => e.start <= start && start < e.end);
+    for (const [pool,usableKbps] of pools) {
+      const matching = active.filter(e => services.get(e.service) .via.has(pool));
+      const ids = [...new Set(matching.map(e => e.service))].sort();
+      const requiredKbps = ids.reduce((n,key) => n + services.get(key) .rate,0);
+      if (!Number.isSafeInteger(requiredKbps)) return verify("Sum exceeds integer precision.");
+      rows.push({ start: iso(start), end: iso(end), pool, services: ids,
+        keys: [...new Set(matching.map(e => e.key))].sort(),
+        requiredKbps, usableKbps, gapKbps: Math.max(0, requiredKbps-usableKbps) });
+    }
+  }
+  return { status: rows.some(r => r.gapKbps > 0) ? "shortfall" : "fits plan", rows, reasons: [] };
+}
+
+// The input lists only work visible to the viewer after a Graph traversal and a fresh Jira read.
+// This function proposes an action. It cannot write Jira or transfer responsibility.
+                                                                                  
+                                                          
+function handoff(current        , target                                         ,
+                        visible          , context                        ) {
+  const keep = (action        ) => ({ responsible: current, action });
+  if (context !== "complete") return keep("Verify linked work manually");
+  const matches = visible.filter(r => r.open && r.pool === target.pool && r.change === target.change);
+  if (matches.length > 1) return keep("Reconcile overlapping reviews");
+  if (!matches.length) return keep("Check for an existing review before requesting one");
+  const r = matches[0];
+  if (r.revision !== target.revision) return keep("Refresh " + r.id + " and request acceptance again");
+  if (!r.eligible || !r.acceptedBy?.trim()) return keep("Request qualified acceptance on " + r.id);
+  return { responsible: r.acceptedBy, action: "Follow " + r.id };
+}
+
+const sample = {"asOf":"2026-12-17T02:20:00Z","until":"2026-12-17T03:30:00Z","snapshotAt":"2026-12-17T02:19:00Z","maxAgeSeconds":120,"complete":true,"pools":[{"id":"R7-east-gold","usableKbps":100000,"up":true}],"services":[{"id":"A","minimumKbps":50000,"via":["R7-east-gold"]},{"id":"B","minimumKbps":40000,"via":["R7-east-gold"]},{"id":"C","minimumKbps":30000,"via":["R7-east-gold"]}],"events":[{"key":"NOC-17","service":"A","state":"on-backup","at":"2026-12-17T02:19:00Z"},{"key":"CHG-41","service":"B","state":"planned","start":"2026-12-17T02:25:00Z","end":"2026-12-17T02:50:00Z"},{"key":"CHG-42","service":"C","state":"planned","start":"2026-12-17T02:40:00Z","end":"2026-12-17T03:10:00Z"}]};
+const el=id=>document.getElementById(id);
+const time=s=>s.slice(11,16);
+const stamp=t=>"2026-12-17T"+t+":00Z";
+const minutes=s=>Date.parse(s)/60000;
+const tone=["#175fbc","#cc4408"];
+function graph(r){
+  const chart=el("chart");
+  const width=Math.max(220,chart.clientWidth), l=5, end=width-6, floor=158;
+  if(!r.rows.length){chart.innerHTML='<p class="note">A current measurement is required to calculate headroom.</p>';return}
+  const first=r.rows[0].start, last=r.rows.at(-1).end;
+  const x=t=>l+(end-l)*(minutes(t)-minutes(first))/(minutes(last)-minutes(first));
+  const y=kb=>floor-kb/1000;
+  const cap=y(r.rows[0].usableKbps);
+  const rect=(left,top,w,h,fill)=>'<rect x="'+left+'" y="'+top+'" width="'+w+'" height="'+h+'" fill="'+fill+'"/>';
+  const label=(xx,yy,msg,align="middle")=>'<text text-anchor="'+align+'" x="'+xx+'" y="'+yy+'">'+msg+'</text>';
+  let ink="",ticks="", outline="",prev=0;
+  const desc=[];
+  for(const row of r.rows){
+    const {start,end,requiredKbps,gapKbps}=row;
+    desc.push(time(start)+" to "+time(end)+", "+requiredKbps/1000+" Mbps");
+    const xx=x(start),w=x(end)-xx,top=y(requiredKbps);
+    ink+=rect(xx,top,w,floor-top,"#deedff");
+    if(gapKbps)ink+=rect(xx,top,w,cap-top,"#ffc8a5");
+    outline+='<path d="M'+xx+' '+(prev||top)+' V'+top+' h'+w+'" fill="none" stroke="'+tone[gapKbps?1:0]+'" stroke-width="2.5"/>';
+    if(w>=28)ticks+=label(xx+w/2,Math.abs(top-cap)<20?top+17:top-9,requiredKbps/1000);
+    prev=top;
+  }
+  let axis=label(l,179,time(first),"start")+label(end,179,time(last),"end");
+  let lastX=l+16;
+  for(const row of r.rows.slice(1)){
+    const xx=x(row.start);
+    if(xx-lastX>40&&end-xx>57){axis+=label(xx,179,time(row.start));lastX=xx;}
+  }
+  chart.innerHTML='<svg role="img" aria-label="'+desc.join('. ')+'. Capacity 100 Mbps" viewBox="0 0 '+width+' 185">'+ink+
+    '<path d="M'+l+' '+cap+' H'+end+'" stroke="#637388" stroke-dasharray="4 4"/>'+outline+ticks+axis+
+    label(end,13,"100 Mbps capacity","end")+'</svg>';
+}
+let accepted=false;
+function show(){
+  const scene=el('scene').value, s=structuredClone(sample);
+  const late=["free","over","stale"].includes(scene), delayed=late||scene==="delay";
+  const [a,b,c]=s.events;
+  el("timing").hidden=scene!=="delay";
+  if(delayed){
+    const delay=late?10:Number(el("delay").value);
+    const shifted=t=>iso(Date.parse(t)+60000*delay);
+    c.start=shifted(c.start);c.end=shifted(c.end);
+    el("slot").value=time(c.start)+"–"+time(c.end);
+    el("delay").setAttribute("aria-valuetext",delay+" minutes, starting at "+time(c.start)+" UTC");
+  }
+  if(late){
+    s.asOf=s.snapshotAt=a.at=stamp("02:50");
+    s.events[1]={key:b.key,service:b.service,state:scene==="over"?"on-backup":"off-backup",at:stamp(scene==="stale"?"02:45":"02:50")};
+  }
+  if(scene==="single")s.events.splice(1,1);
+  const r=evaluate(s), bad=r.status==="verify", gap=r.rows.find(row=>row.gapKbps>0);
+  const peak=Math.max(...r.rows.map(row=>row.requiredKbps/1000));
+  el("badge").textContent=bad?"VERIFY":gap?"SHORTFALL":"FITS PLAN";
+  el("badge").className="badge "+(bad?"verify":gap?"":"fit");
+  el("mainStat").textContent=bad?"Evidence expired":gap?gap.gapKbps/1000+" Mbps short":(100-peak)+" Mbps to spare";
+  el("summary").textContent=bad?"Last reading at 02:45 · Maximum age 2 minutes":gap?time(gap.start)+"–"+time(gap.end)+" · "+peak+" Mbps committed on a 100 Mbps path":"Peak commitment "+peak+" Mbps · 100 Mbps usable";
+  graph(r);
+  el("services").replaceChildren();
+  for(const e of s.events){
+    const row=el("services").insertRow();
+    let period=e.state==="planned"?time(e.start)+"–"+time(e.end):e.state==="on-backup"?"Active":"Released";
+    if(bad && e.service==="B")period="Unverified";
+    for(const value of [e.service,e.key,period,s.services.find(z=>z.id===e.service).minimumKbps/1000])row.insertCell().textContent=value;
+  }
+  el("action").textContent=bad?"Request a new reading":gap?(late?"Keep CHG-42 on hold":"Request a delay by 02:35"):scene==="delay"?"Verify release before "+time(c.start):"Send for change review";
+  el("why").textContent={
+    both:"Either job fits alongside the outage. For ten minutes all three services need the same backup. Ask to move CHG-42 to 02:50.",
+    single:"CHG-42 fits alongside service A. The second maintenance job creates the conflict when its window overlaps.",
+    delay:gap?"This leaves "+(minutes(gap.end)-minutes(gap.start))+" min of overlap. The earliest modeled start without a shortfall is 02:50.":"This slot works if B returns to primary on time. Recheck B before starting CHG-42 and confirm the later end is permitted.",
+    over:"Service B is still using R7. The original booking ended, but its 40 Mbps commitment remains.",
+    free:"A fresh routing observation shows B is off R7. A and C together require 80 Mbps. Recheck before execution.",
+    stale:"B’s routing observation is five minutes old. Its planned end time cannot confirm that backup capacity is free."
+  }[scene];
+  const limited=el("hidden").checked;
+  el("report").textContent=limited?"Linked work unavailable. Ask the duty lead to verify.":late?(scene==="free"?"02:50 · B is back on primary. Route observation is current.":bad?"02:45 · Last observed on primary. Refresh required.":"02:50 · B is still on backup. Field team is investigating."):"Crew expects service B back on primary by 02:50. Confirmation pending.";
+  document.querySelector(".note strong").textContent=limited?"Field update unavailable":scene==="single"?"Current incident · NOC-17":"Field update · WO-8";
+  if(!limited && scene==="single")el("report").textContent="A is on backup. No job is planned for B in this replay.";
+  const target={pool:s.pools[0].id,change:c.key,revision:scene+c.start};
+  const task={...target,id:"OPS-91",eligible:true,open:true,acceptedBy:accepted?"Sam":undefined};
+  const decision=handoff("Maya",target,limited?[]:[task],limited?"partial":"complete");
+  el("who").textContent=decision.responsible+" owns the review";
+  el("next").textContent=limited?decision.action:accepted?"OPS-91 · Sam accepted this version.":"OPS-91 · Existing review found. Awaiting Sam’s acceptance.";
+  el("accept").disabled=limited||accepted;
+  el("accept").textContent=limited?"Manual verification required":accepted?"Review accepted":"Simulate Sam accepting";
+}
+el("scene").onchange=()=>{accepted=false;el("delay").value=10;show()};
+el("delay").oninput=()=>{accepted=false;show()};
+el("hidden").onchange=()=>{accepted=false;show()};
+el("accept").onclick=()=>{accepted=true;show()};
+window.addEventListener("resize",show);
+show();
+// Rehearsal shell only. No product API or network requests.
+(()=>{
+const chapters=[["Setup","Project settings","02:15","0:00–0:12","NOC admin","Validate inventory","Can we account for every commitment?","Choose the synthetic import and confirm the shared backup, direction and traffic class.","Validate sample","Two crews have maintenance approval. Their primary circuits are different. The backup beneath them is the same.",[["Service A","Primary U1 → R7","50 Mbps"],["Service B","Primary U2 → R7","40 Mbps"],["Service C","Primary U3 → R7","30 Mbps"]],[["No inventory","Load a verified inventory before calculating. A missing export does not mean zero demand."],["Unmapped circuit","C has no canonical backup ID. Map the carrier and circuit together."],["Best effort","R7 has no assured rate. Ask the capacity planner to verify the service class."]]],["Alarm intake","JSM incident · NOC-17","02:20","0:12–0:30","Maya · NOC","Service A failed over","One fault. Two notifications. One reservation.","A is reachable on R7. Preserve both Zabbix event IDs and count the service once.","Check the next changes","The second notification belongs to the same service. Counting it twice would invent an outage. The real risk is in two upcoming changes.",[["ZBX-101","Service A on R7","First event"],["ZBX-102","Same service and fault","Duplicate"],["NOC-17","Assigned to Maya","Open"]],[["No active fault","With only B and C scheduled, peak commitments reach 70 Mbps."],["Unmapped alarm","The circuit identity is missing. Route to manual triage. Do not merge by region."],["Late event","An older event arrived after a newer observation. Preserve the history and reconcile source order."]]],["Capacity","Jira change · CHG-42","02:20","0:30–1:00","Maya · NOC","Capacity check","Which services compete for R7?","Both jobs fit individually alongside the fault. The three commitments together exceed the usable rate.","Find linked work","Every pair fits. From 02:40 to 02:50 all three need 120 Mbps on a 100 Mbps resource. We can prove a shortfall without claiming a particular customer is down.",[],[["Only CHG-42","Remove the earlier job. A and C require 80 Mbps."],["Independent route","Move C to R8. R7 peaks at 90 Mbps, and C needs 30 Mbps on R8."],["Stale inventory","The capacity snapshot is out of date. Refresh it before giving advice."]]],["Linked work","Teamwork Graph · Simulated","02:22","1:00–1:25","Maya · NOC","Existing review found","Continue OPS-91","The field crew estimates a 02:50 return. An estimate does not release a reservation.","Compare start times","The network inventory found the competing work. Jira relationships now show who can verify release and where the decision already lives.",[["CHG-41 → WO-8","Verify B on primary","Field team"],["CHG-42 → OPS-91","Existing review · R7","Maya"],["NOC-17 → NOC-09","Earlier verified return","Reference only"],["DGL-07 · v3","Shared backup release","Approved guide"]],[["Limited access","Some linked work is unavailable. Retain the duty owner and request manual verification. Do not infer there is no review."],["No visible review","Reconcile the internal review ID and current Jira records before requesting a new review."],["Multiple reviews","Two open records claim the same review. Reconcile them with the duty lead before transfer."]]],["Reschedule","Change preview · CHG-42","02:24","1:25–1:55","Maya · NOC","Test a proposed start","When could C start?","Keep the 30-minute duration. The revised window needs a change manager and fresh release evidence.","Request deferral","Move the start from 02:49 to 02:50. The last minute of overlap disappears. We can propose a slot, but we still need to verify that B leaves R7.",[],[["Window too short","The approved end is fixed at 03:10. Obtain a new window for the full 30 minutes."],["Concurrent edit","Another user changed the duration. Refresh the plan and invalidate the old request."]]],["Shift handoff","Review · OPS-91","02:30","1:55–2:20","Sam · Incoming analyst","Acceptance pending","Maya still owns the review","Sam is on duty, qualified for transport changes and has one open review. The five-minute decision lead puts the cutoff at 02:35 UTC.","Accept as Sam","The shift changes, but the deadline stays fixed. Maya remains responsible until Sam accepts this exact version.",[["Maya","Outgoing analyst","Responsible"],["Sam","Qualified · on duty","Invited"],["Change manager","Approve the new window","Decision due 02:35"]],[["Declined","Maya remains responsible. Page the next qualified responder and record the decline."],["No qualified cover","Keep Maya as owner and escalate to the duty lead before the original cutoff."],["Revision changed","The accepted scope is out of date. Keep an accountable owner and request renewed acceptance."],["Deadline missed","Escalate the unacknowledged decision. Do not begin CHG-42 on the prior plan."]]],["Overrun","Field update · WO-8","02:50","2:20–2:45","Sam · NOC","Original start deferred","B is still on backup","Sam accepted OPS-91. The manager deferred the original 02:40 start. The scheduled end of B has passed. Its 40 Mbps commitment remains.","Request a release check","The calendar says the earlier work ended. The observation says B is still on backup. Starting C now would recreate the shortage.",[],[["Field ETA only","A private message is an estimate. Request a current observation from the authorized field task."],["Evidence expired","The latest routing record is five minutes old. The demo limit is two minutes. Keep the change on hold."]]],["Verify release","Guide · DGL-07 v3","02:55","2:45–3:10","Field engineer","Check all three sources","Can we release B’s reservation?","The approved guide requires agreement across routing, service health and the resource ledger. Record the observations from WO-8.","Record evidence","Confirm the route, the end-to-end check and the released reservation. A green interface alone cannot answer all three questions.",[],[["Guide changed","The approved guide is v3 but the page is now v4. Ask its steward to confirm the new procedure."],["Conflicting signals","B is reachable on primary, but its reservation is still active. Keep the hold and reconcile the ledger."],["Guide unavailable","The authorized guide could not be retrieved. Request a manual verification from the procedure owner."]]],["Approval","Change authority · CHG-42","02:55","3:10–3:35","Change manager","New decision required","Review the revised 30-minute slot","B is confirmed off R7. Sam has reviewed the new evidence. A and C still require 80 Mbps together. Approval covers only this revised schedule.","Approve revised slot","The engineer verifies the evidence. The change manager decides whether to proceed. No button here operates a network device.",[],[["Approval denied","Record the reason, keep the change deferred and ask for another slot."],["Observation changed","B returned to R7 after verification. The old decision expires. Repeat the capacity and release checks."],["Permission denied","Only the designated change authority may approve the new slot. Leave it pending."]]],["Report","Confluence draft · OPS-91","03:30","3:35–4:00","Sam · NOC","Review outcome","Close the review. Keep A visible.","Replay advances past the approved window. C is verified back on primary. A remains on R7, so NOC-17 stays open. Edit the internal note before saving the example.","Save draft locally","The report separates this completed change review from the ongoing outage. The next shift sees exactly what is still open.",[["CHG-42","Revised window completed","C verified"],["OPS-91","Reviewed by Sam","Complete"],["NOC-17","A remains on R7","Open · Maya’s team"]],[["Partial save","The Jira decision is recorded. Confluence has not acknowledged the draft. Reconcile its page ID before retrying."],["Customer preview","Maintenance is complete. We are continuing to monitor service. This draft excludes private team and infrastructure details. No message was sent."],["Missing final check","The work window ended with no return observation for C. Keep both reviews open and request verification."]]]];
+let pos=0,state=0,delay=9,checks=[false,false,false],saved=false,owner="Maya",draft="";
+const tour=el("tour"),quick=document.querySelector("main:not(#tour)");
+const btn=el("mode"),route=el("route"),surface=el("surface"),variants=el("variant");
+const makeTable=(rows,cols=["Record","Evidence","State"])=>'<table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const tip=(message,kind="")=>'<div class="note '+kind+'">'+message+'</div>';
+const shifted=(v,n)=>iso(Date.parse(v)+n*60000);
+function plan(step,scenario){
+ const s=structuredClone(sample);
+ let [a,b,c]=s.events;
+ if(step===1){if(scenario===1)s.events.shift();else s.events.push({...a,key:"ZBX-102"})}
+ if(step===2){
+  if(scenario===1)s.events.splice(1,1);
+  if(scenario===2){s.pools.push({...s.pools[0],id:"R8"});s.services[2].via=["R8"]}
+  if(scenario===3)s.snapshotAt=stamp("02:10");
+ }
+ if(step===4){c.start=shifted(c.start,delay);c.end=shifted(c.end,delay)}
+ if(step===6||step===8){
+  const released=step===8&&scenario!==2;
+  c.start=s.asOf=s.snapshotAt=a.at=stamp(step===6?"02:50":"02:55");
+  c.end=shifted(c.start,30);
+  s.events[1]={key:b.key,service:b.service,state:released?"off-backup":"on-backup",at:step===6&&scenario===2?stamp("02:45"):s.asOf};
+  if(step===6&&scenario===1)s.complete=false;
+ }
+ return [s,evaluate(s)];
+}
+function calc(){
+ const [s,r]=plan(pos,state);
+ if(!r.rows.length)return {title:"Verification required",tag:"Hold",html:tip(r.reasons.join(" "),"cut"),blocked:true};
+ const row=r.rows.reduce((a,b)=>a.requiredKbps>b.requiredKbps?a:b);
+ const gap=row.gapKbps/1000,used=row.requiredKbps/1000,fit=!gap;
+ const msg=gap?gap+" Mbps short":(100-used)+" Mbps to spare";
+ let html='<div class="loadbar" role="img" aria-label="Peak R7 demand '+used+' Mbps on 100 Mbps">'+row.services.map(id=>{
+  const n=s.services.find(v=>v.id===id).minimumKbps/1000;
+  return '<span class="service'+id+'" style="width:'+n/1.2+'%">'+id+' · '+n+'</span>'
+ }).join('')+'</div><div class="line"><small>Peak on R7 · '+used+' Mbps</small><small>Capacity marker · 100 Mbps</small></div>';
+ const measures=s.services.map((v,i)=>{
+  const evt=s.events.find(e=>e.service===v.id);
+  const status=!evt?'Primary':evt.state==='planned'?time(evt.start)+'–'+time(evt.end):evt.state==="off-backup"?"Released":"On backup";
+  return [v.id+' · '+(evt?.key||'No booking'),status,(v.via[0]==="R8"?"R8":"R7")+' · '+v.minimumKbps/1000+' Mbps']
+ });
+ html+=makeTable(measures,["Service","Window UTC","Commitment"]);
+ if(gap)html+=tip(time(row.start)+'–'+time(row.end)+' UTC · '+(minutes(row.end)-minutes(row.start))+' min above capacity. No observed customer loss is implied.',"cut");
+ else html+=tip(pos===4?"Conditional fit. Verify release before work starts.":pos===8?"Rechecked at 02:55 UTC. Proposed end 03:25 UTC.":"No shortfall under this plan.","go");
+ return {title:msg,tag:fit?"Fits plan":"Shortfall",html,blocked:!fit};
+}
+function render(){
+ const [name,place,clock,span,person,badge,heading,copy,cta,line,rows,examples]=chapters[pos];
+ el('place').textContent=place+" · "+clock+" UTC";
+ el('say').textContent='“'+line+'”';el('duration').textContent="Narration  /  "+span;
+ [...route.children].forEach((b,i)=>{if(pos===i)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+ let label=badge,title=heading,blurb=copy,content=makeTable(rows),action=cta,disabled=false;
+ let tone="";const alt=examples[state-1];
+ if([2,4,6,8].includes(pos)){
+  const c=calc();content=c.html;title=c.title;label=c.tag;tone=c.blocked?"":"fit";
+  if(pos===4){content='<label>Delay CHG-42 by '+delay+' min<input aria-label="Start delay in minutes" type="range" id="move" min="0" max="10" step="1" value="'+delay+'"></label>'+content;disabled=c.blocked}
+  if(pos===8){disabled=c.blocked;content+=tip("Sam owns OPS-91 · The change authority must approve the 02:55–03:25 revision.") }
+ }
+ if(pos===0)content+=tip("3 of 3 service paths mapped · R7 eastbound · Gold class · 100 Mbps usable.","go");
+ if(pos===1){const [s,r]=plan(1,state);const v=r.rows[0];content+=tip(state===1?"No current diversion.":"Current reservation · "+v.requiredKbps/1000+" Mbps for A, counted once. Only a modeled forecast can include B and C.")}
+ if(pos===3)content+=tip("One matching review. Reuse OPS-91 and retain the original decision deadline.");
+ if(pos===5)content+=tip("Review owner · "+owner+" · Reply pending · 5 min until cutoff.");
+ if(pos===7){
+   content=["02:54:20 · B is routed via its primary circuit.","02:54:35 · End-to-end service check passed.","02:54:50 · R7 ledger confirms release of 40 Mbps."].map((txt,i)=>'<label class="check"><input type="checkbox" data-proof="'+i+'" '+(checks[i]?"checked":"")+'>'+txt+'</label>').join('')+tip("All three checks must pass. The sample observations expire after 120 seconds.");
+   disabled=!checks.every(Boolean);
+ }
+ if(pos===9){
+   content+='<label>Internal shift note<textarea rows="4" id="memo"></textarea></label>';
+   if(saved){label="Draft saved in this session";tone="fit";action="Replay demo";content+=tip("Draft retained in memory. No page was published or message sent.","go")}
+ }
+ if(alt){
+  title=alt[0];blurb=alt[1];label="Alternative";tone="verify";action="Return to main story";disabled=false;
+  if(!(pos===2||pos===1&&state===1||pos===6||pos===8&&state===2))content=tip("This is a separate test case. Returning to the main story restores the original inputs.");
+  if(pos===1&&state===1)content=calc().html;
+ }
+ const foot=alt?"Test case · no changes applied":pos===4&&disabled?"Move to 02:50 to remove the overlap.":pos===7?"Evidence required · "+checks.filter(Boolean).length+" / 3":pos===9?"Internal audience only":"Demo action · simulated";
+ surface.innerHTML='<div class="line"><span class="badge '+tone+'">'+label+'</span><small>'+person+'</small></div><h2>'+title+'</h2><p class="muted">'+blurb+'</p>'+content+'<div class="line commands"><small id="footmsg">'+foot+'</small><button type="button" id="forward" '+(disabled?"disabled":"")+'>'+action+' →</button></div>';
+ if(el("memo")){
+   el("memo").value=draft||"CHG-42 moved from 02:40 to 02:55 after a 20 Mbps conflict. Sam reviewed WO-8 and DGL-07 v3. B released 40 Mbps. The change manager approved the revised slot. C returned to primary. A remains on backup under NOC-17.";
+   el("memo").readOnly=saved;
+   el('memo').oninput=e=>{draft=e.target.value;el('forward').disabled=!draft.trim()}
+ }
+ if(el("move"))el("move").oninput=e=>{
+   delay=Number(e.target.value);
+   const c=calc();surface.querySelector("h2").textContent=c.title;surface.querySelector(".badge").textContent=c.tag;
+   surface.querySelector(".badge").className="badge "+(c.blocked?"":"fit");
+   surface.querySelector("label").firstChild.textContent="Delay CHG-42 by "+delay+" min";
+   const fragment=document.createElement('div');fragment.innerHTML=c.html;
+   while(surface.querySelector('label').nextElementSibling!==surface.querySelector('.commands'))surface.querySelector('label').nextElementSibling.remove();
+   surface.querySelector('.commands').before(...fragment.children);
+   el('forward').disabled=c.blocked;el('footmsg').textContent=c.blocked?"Move to 02:50 to remove the overlap.":"The change manager must authorize this slot.";
+ };
+ for(const box of surface.querySelectorAll("[data-proof]"))box.onchange=()=>{
+    checks[Number(box.dataset.proof)]=box.checked;el('forward').disabled=!checks.every(Boolean);
+    el("footmsg").textContent="Evidence required · "+checks.filter(Boolean).length+" / 3"
+ };
+ el("forward").onclick=()=>{
+  if(state){state=0;variants.value=0;render();return}
+  if(pos===5){
+   const t={change:"CHG-42",revision:"v2",pool:"R7-east-gold"};
+   owner=handoff("Maya",t,[{...t,id:"OPS-91",open:true,eligible:true,acceptedBy:"Sam"}],"complete").responsible;
+   if(owner!=="Sam")return;
+  }
+  if(pos===9&&!saved){draft=el('memo').value;saved=true;render();return}
+  go((pos+1)%chapters.length)
+ }
+}
+function go(n){
+ pos=n;state=0;owner=n>5?"Sam":"Maya";delay=9;checks=[false,false,false];saved=false;draft="";
+ variants.replaceChildren(...["Main story",...chapters[n][11].map(r=>r[0])].map((t,i)=>new Option(t,String(i))));
+ render();
+ if(!tour.hidden&&window.innerWidth<821)el("place").scrollIntoView({block:'start'});
+}
+chapters.forEach(([name],i)=>{const b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+name;b.onclick=()=>go(i);route.append(b)});
+variants.onchange=()=>{state=Number(variants.value);render()};
+el("restart").onclick=()=>go(0);
+function toggle(guided){tour.hidden=!guided;quick.hidden=guided;btn.textContent=guided?"Capacity replay":"Guided demo";if(guided)render();else show();window.scrollTo(0,0)}
+btn.onclick=()=>toggle(tour.hidden);
+go(0);toggle(location.hash!=="#capacity");
+})();
+
+</script>
+</html>

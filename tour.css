@@ -1,0 +1,33 @@
+#mode{background:#284963;border:1px solid #55718a;color:white;white-space:nowrap}
+.tourhead{align-items:center}.tourframe{display:grid;grid-template-columns:208px minmax(0,1fr);gap:22px;margin:24px 0}
+#route{display:flex;flex-direction:column;gap:4px}
+#route button,.quiet{font-weight:550;color:#394c62;background:transparent;border-color:#ccd6df}
+#route button{display:flex;align-items:center;text-align:left;gap:10px;border:0;padding:11px 10px}
+#route button span{color:#63788b;font-size:12px;font-variant-numeric:tabular-nums}
+#route button[aria-current=step]{background:#dbeaff;color:#064baf}
+#route button:hover,.quiet:hover{background:#e7edf3}
+.pick{flex-direction:row;align-items:center}.pick select{width:auto;max-width:100%;padding-block:7px}
+#place{margin-bottom:0;font-size:11px}.stage{min-width:0}
+#surface{margin-top:12px;box-shadow:0 2px 4px #243c5708}
+#surface h2{font-size:clamp(20px,2vw,26px);line-height:1.25;letter-spacing:-.65px;margin:10px 0 6px}
+#surface h3{font-size:15px;margin:12px 0 5px}
+#surface table{margin:16px 0}
+#surface th,#surface td{overflow-wrap:anywhere;padding:10px 7px}
+#surface td:first-child{font-weight:600;color:#153954}
+#surface tr:last-child td{border-bottom:1px solid #e7edf3}
+#surface .note{margin:15px 0 0;overflow-wrap:anywhere;font-size:14px}
+#surface .cut{background:#fff2e7;color:#933c14}
+#surface .go{background:#e1f6f0;color:#096658}
+#surface .line{align-items:center}
+#surface .commands{margin-top:20px;padding-top:17px;border-top:1px solid #dbe2e9}
+#surface .commands small{flex:1;min-width:140px}
+#surface input[type=range]{width:100%;accent-color:#0052cc}
+#surface .check{padding:10px 0}.cue{margin-top:19px;padding:2px 0 2px 16px;border-left:3px solid #4198aa}
+.cue p{font-weight:500;color:#314961;font-size:16px}
+#surface .loadbar{display:flex;min-height:36px;margin:20px 0 5px;position:relative}
+.loadbar span{background:#1558a6;display:flex;justify-content:center;align-items:center;color:#fff;font-size:13px;font-weight:600}
+.loadbar .serviceB{background:#157675}.loadbar .serviceC{background:#5746a7}
+.loadbar:after{content:"";border-left:2px solid #f88037;position:absolute;left:83.333%;top:-6px;bottom:-4px}
+#surface textarea{font:inherit;padding:12px;width:100%;border:1px solid #c8d6e2;border-radius:6px;resize:vertical;color:#203954;background:#fafcff}
+@media(max-width:820px){.tourframe{grid-template-columns:1fr;gap:14px}#route{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}#route button{padding:7px;gap:4px;font-size:13px}.pick{flex-wrap:wrap}.tourhead h1{font-size:23px}.wrap{align-items:center;gap:10px}#surface .commands button{width:100%}#surface td,#surface th{padding:8px 3px}.cue p{font-size:14px}}
+

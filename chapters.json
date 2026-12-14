@@ -1,0 +1,353 @@
+[
+  [
+    "Setup",
+    "Project settings",
+    "02:15",
+    "0:00–0:12",
+    "NOC admin",
+    "Validate inventory",
+    "Can we account for every commitment?",
+    "Choose the synthetic import and confirm the shared backup, direction and traffic class.",
+    "Validate sample",
+    "Two crews have maintenance approval. Their primary circuits are different. The backup beneath them is the same.",
+    [
+      [
+        "Service A",
+        "Primary U1 → R7",
+        "50 Mbps"
+      ],
+      [
+        "Service B",
+        "Primary U2 → R7",
+        "40 Mbps"
+      ],
+      [
+        "Service C",
+        "Primary U3 → R7",
+        "30 Mbps"
+      ]
+    ],
+    [
+      [
+        "No inventory",
+        "Load a verified inventory before calculating. A missing export does not mean zero demand."
+      ],
+      [
+        "Unmapped circuit",
+        "C has no canonical backup ID. Map the carrier and circuit together."
+      ],
+      [
+        "Best effort",
+        "R7 has no assured rate. Ask the capacity planner to verify the service class."
+      ]
+    ]
+  ],
+  [
+    "Alarm intake",
+    "JSM incident · NOC-17",
+    "02:20",
+    "0:12–0:30",
+    "Maya · NOC",
+    "Service A failed over",
+    "One fault. Two notifications. One reservation.",
+    "A is reachable on R7. Preserve both Zabbix event IDs and count the service once.",
+    "Check the next changes",
+    "The second notification belongs to the same service. Counting it twice would invent an outage. The real risk is in two upcoming changes.",
+    [
+      [
+        "ZBX-101",
+        "Service A on R7",
+        "First event"
+      ],
+      [
+        "ZBX-102",
+        "Same service and fault",
+        "Duplicate"
+      ],
+      [
+        "NOC-17",
+        "Assigned to Maya",
+        "Open"
+      ]
+    ],
+    [
+      [
+        "No active fault",
+        "With only B and C scheduled, peak commitments reach 70 Mbps."
+      ],
+      [
+        "Unmapped alarm",
+        "The circuit identity is missing. Route to manual triage. Do not merge by region."
+      ],
+      [
+        "Late event",
+        "An older event arrived after a newer observation. Preserve the history and reconcile source order."
+      ]
+    ]
+  ],
+  [
+    "Capacity",
+    "Jira change · CHG-42",
+    "02:20",
+    "0:30–1:00",
+    "Maya · NOC",
+    "Capacity check",
+    "Which services compete for R7?",
+    "Both jobs fit individually alongside the fault. The three commitments together exceed the usable rate.",
+    "Find linked work",
+    "Every pair fits. From 02:40 to 02:50 all three need 120 Mbps on a 100 Mbps resource. We can prove a shortfall without claiming a particular customer is down.",
+    [],
+    [
+      [
+        "Only CHG-42",
+        "Remove the earlier job. A and C require 80 Mbps."
+      ],
+      [
+        "Independent route",
+        "Move C to R8. R7 peaks at 90 Mbps, and C needs 30 Mbps on R8."
+      ],
+      [
+        "Stale inventory",
+        "The capacity snapshot is out of date. Refresh it before giving advice."
+      ]
+    ]
+  ],
+  [
+    "Linked work",
+    "Teamwork Graph · Simulated",
+    "02:22",
+    "1:00–1:25",
+    "Maya · NOC",
+    "Existing review found",
+    "Continue OPS-91",
+    "The field crew estimates a 02:50 return. An estimate does not release a reservation.",
+    "Compare start times",
+    "The network inventory found the competing work. Jira relationships now show who can verify release and where the decision already lives.",
+    [
+      [
+        "CHG-41 → WO-8",
+        "Verify B on primary",
+        "Field team"
+      ],
+      [
+        "CHG-42 → OPS-91",
+        "Existing review · R7",
+        "Maya"
+      ],
+      [
+        "NOC-17 → NOC-09",
+        "Earlier verified return",
+        "Reference only"
+      ],
+      [
+        "DGL-07 · v3",
+        "Shared backup release",
+        "Approved guide"
+      ]
+    ],
+    [
+      [
+        "Limited access",
+        "Some linked work is unavailable. Retain the duty owner and request manual verification. Do not infer there is no review."
+      ],
+      [
+        "No visible review",
+        "Reconcile the internal review ID and current Jira records before requesting a new review."
+      ],
+      [
+        "Multiple reviews",
+        "Two open records claim the same review. Reconcile them with the duty lead before transfer."
+      ]
+    ]
+  ],
+  [
+    "Reschedule",
+    "Change preview · CHG-42",
+    "02:24",
+    "1:25–1:55",
+    "Maya · NOC",
+    "Test a proposed start",
+    "When could C start?",
+    "Keep the 30-minute duration. The revised window needs a change manager and fresh release evidence.",
+    "Request deferral",
+    "Move the start from 02:49 to 02:50. The last minute of overlap disappears. We can propose a slot, but we still need to verify that B leaves R7.",
+    [],
+    [
+      [
+        "Window too short",
+        "The approved end is fixed at 03:10. Obtain a new window for the full 30 minutes."
+      ],
+      [
+        "Concurrent edit",
+        "Another user changed the duration. Refresh the plan and invalidate the old request."
+      ]
+    ]
+  ],
+  [
+    "Shift handoff",
+    "Review · OPS-91",
+    "02:30",
+    "1:55–2:20",
+    "Sam · Incoming analyst",
+    "Acceptance pending",
+    "Maya still owns the review",
+    "Sam is on duty, qualified for transport changes and has one open review. The five-minute decision lead puts the cutoff at 02:35 UTC.",
+    "Accept as Sam",
+    "The shift changes, but the deadline stays fixed. Maya remains responsible until Sam accepts this exact version.",
+    [
+      [
+        "Maya",
+        "Outgoing analyst",
+        "Responsible"
+      ],
+      [
+        "Sam",
+        "Qualified · on duty",
+        "Invited"
+      ],
+      [
+        "Change manager",
+        "Approve the new window",
+        "Decision due 02:35"
+      ]
+    ],
+    [
+      [
+        "Declined",
+        "Maya remains responsible. Page the next qualified responder and record the decline."
+      ],
+      [
+        "No qualified cover",
+        "Keep Maya as owner and escalate to the duty lead before the original cutoff."
+      ],
+      [
+        "Revision changed",
+        "The accepted scope is out of date. Keep an accountable owner and request renewed acceptance."
+      ],
+      [
+        "Deadline missed",
+        "Escalate the unacknowledged decision. Do not begin CHG-42 on the prior plan."
+      ]
+    ]
+  ],
+  [
+    "Overrun",
+    "Field update · WO-8",
+    "02:50",
+    "2:20–2:45",
+    "Sam · NOC",
+    "Original start deferred",
+    "B is still on backup",
+    "Sam accepted OPS-91. The manager deferred the original 02:40 start. The scheduled end of B has passed. Its 40 Mbps commitment remains.",
+    "Request a release check",
+    "The calendar says the earlier work ended. The observation says B is still on backup. Starting C now would recreate the shortage.",
+    [],
+    [
+      [
+        "Field ETA only",
+        "A private message is an estimate. Request a current observation from the authorized field task."
+      ],
+      [
+        "Evidence expired",
+        "The latest routing record is five minutes old. The demo limit is two minutes. Keep the change on hold."
+      ]
+    ]
+  ],
+  [
+    "Verify release",
+    "Guide · DGL-07 v3",
+    "02:55",
+    "2:45–3:10",
+    "Field engineer",
+    "Check all three sources",
+    "Can we release B’s reservation?",
+    "The approved guide requires agreement across routing, service health and the resource ledger. Record the observations from WO-8.",
+    "Record evidence",
+    "Confirm the route, the end-to-end check and the released reservation. A green interface alone cannot answer all three questions.",
+    [],
+    [
+      [
+        "Guide changed",
+        "The approved guide is v3 but the page is now v4. Ask its steward to confirm the new procedure."
+      ],
+      [
+        "Conflicting signals",
+        "B is reachable on primary, but its reservation is still active. Keep the hold and reconcile the ledger."
+      ],
+      [
+        "Guide unavailable",
+        "The authorized guide could not be retrieved. Request a manual verification from the procedure owner."
+      ]
+    ]
+  ],
+  [
+    "Approval",
+    "Change authority · CHG-42",
+    "02:55",
+    "3:10–3:35",
+    "Change manager",
+    "New decision required",
+    "Review the revised 30-minute slot",
+    "B is confirmed off R7. Sam has reviewed the new evidence. A and C still require 80 Mbps together. Approval covers only this revised schedule.",
+    "Approve revised slot",
+    "The engineer verifies the evidence. The change manager decides whether to proceed. No button here operates a network device.",
+    [],
+    [
+      [
+        "Approval denied",
+        "Record the reason, keep the change deferred and ask for another slot."
+      ],
+      [
+        "Observation changed",
+        "B returned to R7 after verification. The old decision expires. Repeat the capacity and release checks."
+      ],
+      [
+        "Permission denied",
+        "Only the designated change authority may approve the new slot. Leave it pending."
+      ]
+    ]
+  ],
+  [
+    "Report",
+    "Confluence draft · OPS-91",
+    "03:30",
+    "3:35–4:00",
+    "Sam · NOC",
+    "Review outcome",
+    "Close the review. Keep A visible.",
+    "Replay advances past the approved window. C is verified back on primary. A remains on R7, so NOC-17 stays open. Edit the internal note before saving the example.",
+    "Save draft locally",
+    "The report separates this completed change review from the ongoing outage. The next shift sees exactly what is still open.",
+    [
+      [
+        "CHG-42",
+        "Revised window completed",
+        "C verified"
+      ],
+      [
+        "OPS-91",
+        "Reviewed by Sam",
+        "Complete"
+      ],
+      [
+        "NOC-17",
+        "A remains on R7",
+        "Open · Maya’s team"
+      ]
+    ],
+    [
+      [
+        "Partial save",
+        "The Jira decision is recorded. Confluence has not acknowledged the draft. Reconcile its page ID before retrying."
+      ],
+      [
+        "Customer preview",
+        "Maintenance is complete. We are continuing to monitor service. This draft excludes private team and infrastructure details. No message was sent."
+      ],
+      [
+        "Missing final check",
+        "The work window ended with no return observation for C. Keep both reviews open and request verification."
+      ]
+    ]
+  ]
+]

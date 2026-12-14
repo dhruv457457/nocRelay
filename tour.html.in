@@ -1,0 +1,15 @@
+<main id="tour" hidden>
+<div class="line tourhead"><div><div class="kicker">Network operations &nbsp; / &nbsp; Enterprise WAN</div><h1>One backup, three commitments</h1></div>
+<button type="button" id="restart" class="quiet">Restart rehearsal</button></div>
+<div class="tourframe">
+<nav id="route" aria-label="Rehearsal chapters"></nav>
+<div class="stage">
+<div class="line" style="align-items:center">
+<div class="kicker" id="place"></div>
+<label class="pick">Show state <select id="variant"></select></label></div>
+<section id="surface" aria-live="polite"></section>
+<div class="cue"><div class="kicker" id="duration"></div><p id="say"></p></div>
+</div>
+</div>
+<footer>Rehearsal only · Synthetic service data · No external writes · Chapter links load individual examples.</footer>
+</main>
