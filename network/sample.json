@@ -1,0 +1,109 @@
+{
+  "Source": "synthetic-nms",
+  "AsOf": "2026-12-14T02:21:00Z",
+  "WindowSeconds": 60,
+  "MaxAgeSeconds": 120,
+  "Services": [
+    {
+      "Site": "Site-1",
+      "Customer": "Org-1",
+      "Class": "standard",
+      "Skill": "transport",
+      "Path": [
+        "CPE-1",
+        "R7"
+      ]
+    },
+    {
+      "Site": "Site-2",
+      "Customer": "Org-1",
+      "Class": "standard",
+      "Skill": "transport",
+      "Path": [
+        "CPE-2",
+        "R7"
+      ]
+    },
+    {
+      "Site": "Site-3",
+      "Customer": "Org-2",
+      "Class": "standard",
+      "Skill": "transport",
+      "Path": [
+        "CPE-3",
+        "R7"
+      ]
+    },
+    {
+      "Site": "Site-4",
+      "Customer": "Org-2",
+      "Class": "standard",
+      "Skill": "transport",
+      "Path": [
+        "CPE-4",
+        "R7"
+      ]
+    },
+    {
+      "Site": "Site-5",
+      "Customer": "Org-3",
+      "Class": "standard",
+      "Skill": "transport",
+      "Path": [
+        "CPE-5",
+        "R8"
+      ]
+    }
+  ],
+  "Alarms": [
+    {
+      "Device": "R7",
+      "ID": "EV-0",
+      "State": "DOWN",
+      "Symptom": "reachability",
+      "At": "2026-12-14T02:20:00Z"
+    },
+    {
+      "Device": "CPE-1",
+      "ID": "EV-1",
+      "State": "DOWN",
+      "Symptom": "reachability",
+      "At": "2026-12-14T02:20:01Z"
+    },
+    {
+      "Device": "CPE-2",
+      "ID": "EV-2",
+      "State": "DOWN",
+      "Symptom": "reachability",
+      "At": "2026-12-14T02:20:02Z"
+    },
+    {
+      "Device": "CPE-3",
+      "ID": "EV-3",
+      "State": "DOWN",
+      "Symptom": "reachability",
+      "At": "2026-12-14T02:20:03Z"
+    },
+    {
+      "Device": "CPE-4",
+      "ID": "EV-4",
+      "State": "DOWN",
+      "Symptom": "reachability",
+      "At": "2026-12-14T02:20:04Z"
+    },
+    {
+      "Device": "CPE-5",
+      "ID": "EV-5",
+      "State": "DOWN",
+      "Symptom": "reachability",
+      "At": "2026-12-14T02:20:05Z"
+    },
+    {
+      "Device": "unmapped",
+      "ID": "EV-6",
+      "State": "DOWN",
+      "Symptom": "reachability",
+      "At": "2026-12-14T02:20:06Z"
+    }
+  ]
+}
