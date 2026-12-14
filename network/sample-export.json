@@ -1,0 +1,21 @@
+{
+  "Source": "synthetic-nsp-export",
+  "AsOf": "2026-12-14T10:15:00-05:00",
+  "WindowSeconds": 60,
+  "MaxAgeSeconds": 900,
+  "TimestampLayout": "2006-01-02 15:04:05",
+  "TimestampZone": "America/Toronto",
+  "Services": [
+    { "Site": "Site-1", "Customer": "Org-1", "Class": "standard", "Skill": "transport", "Path": ["CPE-1", "R7"] },
+    { "Site": "Site-2", "Customer": "Org-2", "Class": "standard", "Skill": "transport", "Path": ["CPE-2", "R7"] }
+  ],
+  "Columns": {
+    "ID": "Alarm ID",
+    "Device": "Monitored object",
+    "Symptom": "Condition",
+    "State": "State",
+    "ObservedAt": "Last changed"
+  },
+  "StateValues": { "Active": "DOWN", "Cleared": "CLEAR" },
+  "CSV": "Alarm ID,Monitored object,Condition,State,Last changed\nEV-1,R7,reachability,Active,2026-12-14 10:14:04\nEV-2,CPE-1,reachability,Active,2026-12-14 10:14:10\nEV-3,CPE-2,reachability,Active,2026-12-14 10:14:11\nEV-4,MISSING,reachability,Active,2026-12-14 10:14:13\nEV-5,R7,reachability,Unknown,2026-12-14 10:14:19\n"
+}
