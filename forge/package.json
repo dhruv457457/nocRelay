@@ -1,0 +1,47 @@
+{
+  "name": "nocrelay-forge",
+  "version": "1.0.0",
+  "description": "Forge incident routing and evidence workflow for telecom operations",
+  "scripts": {
+    "preforge": "node scripts/console.cjs",
+    "forge": "node node_modules/@forge/cli/out/bin/cli.js",
+    "build": "tsc --noEmitOnError && node scripts/console.cjs && node scripts/check.cjs",
+    "test": "tsx test/replay.ts && tsx test/investigation.ts",
+    "test:ui": "node scripts/ui-smoke.cjs",
+    "bundle": "node scripts/native.cjs",
+    "verify": "npm run build && npm test && node scripts/storage-smoke.cjs && node scripts/journey.cjs && npm run pipeline && npm run bundle",
+    "demo": "npm run build && npm run pipeline && node scripts/journey.cjs --demo",
+    "pipeline": "tsx test/pipeline.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/events": "^3.0.12",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.12",
+    "csv-parse": "7.0.3",
+    "react": "^18.3.1",
+    "react-dom": "18.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@colors/colors": "1.5.0",
+    "@forge/cli": "^14.2.0",
+    "@forge/manifest": "13.10.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "18.3.7",
+    "esbuild": "0.27.5",
+    "playwright": "1.66.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "private": true
+}
