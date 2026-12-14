@@ -1,0 +1,59 @@
+{
+  "asOf": "2026-12-17T02:20:00Z",
+  "until": "2026-12-17T03:30:00Z",
+  "snapshotAt": "2026-12-17T02:19:00Z",
+  "maxAgeSeconds": 120,
+  "complete": true,
+  "pools": [
+    {
+      "id": "R7-east-gold",
+      "usableKbps": 100000,
+      "up": true
+    }
+  ],
+  "services": [
+    {
+      "id": "A",
+      "minimumKbps": 50000,
+      "via": [
+        "R7-east-gold"
+      ]
+    },
+    {
+      "id": "B",
+      "minimumKbps": 40000,
+      "via": [
+        "R7-east-gold"
+      ]
+    },
+    {
+      "id": "C",
+      "minimumKbps": 30000,
+      "via": [
+        "R7-east-gold"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "key": "NOC-17",
+      "service": "A",
+      "state": "on-backup",
+      "at": "2026-12-17T02:19:00Z"
+    },
+    {
+      "key": "CHG-41",
+      "service": "B",
+      "state": "planned",
+      "start": "2026-12-17T02:25:00Z",
+      "end": "2026-12-17T02:50:00Z"
+    },
+    {
+      "key": "CHG-42",
+      "service": "C",
+      "state": "planned",
+      "start": "2026-12-17T02:40:00Z",
+      "end": "2026-12-17T03:10:00Z"
+    }
+  ]
+}
